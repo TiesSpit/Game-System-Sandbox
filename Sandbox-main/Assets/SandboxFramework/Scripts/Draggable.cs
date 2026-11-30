@@ -163,7 +163,7 @@ public class Draggable : MonoBehaviour
     /// <summary>
     /// Finds all drag listeners affected by this object.
     /// </summary>
-    private IDragListener[] GetConnectedDragListeners()
+    public IDragListener[] GetConnectedDragListeners()
     {
         if (shouldPropagateDragEvents)
         {

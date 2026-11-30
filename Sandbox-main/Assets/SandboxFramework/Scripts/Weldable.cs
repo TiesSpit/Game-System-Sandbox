@@ -146,16 +146,20 @@ public class Weldable : MonoBehaviour
     /// </summary>
     private void ApplyPhysicsWeld(Weldable target)
     {
-        // Both objects need a Rigidbody for physics-based welding
-        GetOrAddRigidbody(gameObject);
-        GetOrAddRigidbody(target.gameObject);
+        Rigidbody rbA = GetOrAddRigidbody(gameObject);
+        Rigidbody rbB = GetOrAddRigidbody(target.gameObject);
 
-        // Connect both objects to each other
-        CustomFixedJoint jointToTarget = gameObject.AddComponent<CustomFixedJoint>();
-        jointToTarget.targetTransform = target.transform;
+        // Create ONE joint connecting the two objects
+        FixedJoint joint = gameObject.AddComponent<FixedJoint>();
 
-        CustomFixedJoint jointFromTarget = target.gameObject.AddComponent<CustomFixedJoint>();
-        jointFromTarget.targetTransform = transform;
+        joint.connectedBody = rbB;
+        joint.breakForce = 1000f;
+        joint.breakTorque = Mathf.Infinity;
+
+        // Prevent the two welded objects from colliding with each other
+        joint.enableCollision = false;
+
+        Debug.Log($"Physics weld created: {name} -> {target.name}");
     }
 
     /// <summary>
@@ -179,16 +183,23 @@ public class Weldable : MonoBehaviour
     {
         foreach (var other in connected)
         {
-            foreach (var joint in other.GetComponents<CustomFixedJoint>())
+            Rigidbody otherRb = other.GetComponent<Rigidbody>();
+
+            // Remove joints connecting this object to the other
+            foreach (FixedJoint joint in GetComponents<FixedJoint>())
             {
-                if (joint.targetTransform == transform)
+                if (joint.connectedBody == otherRb)
                     Destroy(joint);
             }
-        }
 
-        foreach (var joint in GetComponents<CustomFixedJoint>())
-        {
-            Destroy(joint);
+            // Also check joints on the other object
+            Rigidbody thisRb = GetComponent<Rigidbody>();
+
+            foreach (FixedJoint joint in other.GetComponents<FixedJoint>())
+            {
+                if (joint.connectedBody == thisRb)
+                    Destroy(joint);
+            }
         }
     }
 

@@ -36,6 +36,8 @@ public class CustomFixedJoint : MonoBehaviour
             {
                 fixedJoint = gameObject.AddComponent<FixedJoint>();
                 fixedJoint.connectedBody = targetRigidbody;
+                fixedJoint.breakForce = float.PositiveInfinity;
+                fixedJoint.breakTorque = float.PositiveInfinity;
                 weldType = WeldType.PhysicsBased;
             }
             else
